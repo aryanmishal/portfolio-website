@@ -40,23 +40,10 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.68rem;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 0.98rem;
   letter-spacing: -0.02em;
-}
-
-.brand__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-primary);
-  transition: transform var(--t-fast) var(--ease-out);
-}
-
-.brand:hover .brand__mark {
-  transform: translateY(-1px) scale(1.04);
 }
 
 .brand__tld {
