@@ -1,9 +1,9 @@
 {
-  "underMaintenance": true,
+  "underMaintenance": false,
   "maintenance": {
     "badge": "Be Right Back",
     "title": "Refining what comes next.",
     "message": "This site is temporarily offline while updates are underway. Please check back shortly.",
-    "contactEmail": "hello@aryanmishal.com"
+    "contactEmail": "contact@aryanmishal.com"
   }
 }
