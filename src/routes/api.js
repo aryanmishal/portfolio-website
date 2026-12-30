@@ -13,11 +13,21 @@ const DATA_DIR = process.env.VERCEL
   : path.join(__dirname, '..', '..', 'data');
 const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function sanitizeString(value, maxLength = 2000) {
+  return String(value ?? '')
+    .trim()
+    .slice(0, maxLength);
+}
+
 // GET /api/health - Verify backend status
 router.get('/health', (req, res) => {
   res.json({
     ok: true,
     service: 'aryanmishal.com API',
+    version: portfolioData.meta.version,
+    maintenance: Boolean(req.siteConfig?.underMaintenance),
     platform: process.env.VERCEL ? 'vercel' : 'node',
     environment: process.env.NODE_ENV || 'development',
     uptimeSeconds: Math.round(process.uptime()),
@@ -25,11 +35,37 @@ router.get('/health', (req, res) => {
   });
 });
 
-// GET /api/profile - Return profile, skills, and social links
+// GET /api/dossier - Complete living-resume payload in one request
+router.get('/dossier', (req, res) => {
+  res.json({
+    ok: true,
+    data: portfolioData
+  });
+});
+
+// GET /api/profile - Return identity, pillars, snapshot, and social links
 router.get('/profile', (req, res) => {
   res.json({
     ok: true,
     data: portfolioData.profile
+  });
+});
+
+// GET /api/experience - Return career timeline
+router.get('/experience', (req, res) => {
+  res.json({
+    ok: true,
+    count: portfolioData.experience.length,
+    data: portfolioData.experience
+  });
+});
+
+// GET /api/education - Return academic history
+router.get('/education', (req, res) => {
+  res.json({
+    ok: true,
+    count: portfolioData.education.length,
+    data: portfolioData.education
   });
 });
 
@@ -38,10 +74,9 @@ router.get('/projects', (req, res) => {
   const { category } = req.query;
   let projects = portfolioData.projects;
 
-  if (category && category.toLowerCase() !== 'all') {
-    projects = projects.filter(
-      (project) => project.category.toLowerCase() === category.toLowerCase()
-    );
+  if (category && String(category).toLowerCase() !== 'all') {
+    const target = String(category).toLowerCase();
+    projects = projects.filter((project) => project.category.toLowerCase() === target);
   }
 
   const categories = ['All', ...new Set(portfolioData.projects.map((p) => p.category))];
@@ -54,24 +89,61 @@ router.get('/projects', (req, res) => {
   });
 });
 
-// POST /api/contact - Validate and save contact messages
+// GET /api/achievements - Return recognition ledger with optional ?category= filter
+router.get('/achievements', (req, res) => {
+  const { category } = req.query;
+  let items = portfolioData.achievements;
+
+  if (category && String(category).toLowerCase() !== 'all') {
+    const target = String(category).toLowerCase();
+    items = items.filter((item) => item.category.toLowerCase() === target);
+  }
+
+  const categories = ['All', ...new Set(portfolioData.achievements.map((a) => a.category))];
+
+  res.json({
+    ok: true,
+    categories,
+    count: items.length,
+    data: items
+  });
+});
+
+// GET /api/capabilities - Return categorized competency matrix
+router.get('/capabilities', (req, res) => {
+  res.json({
+    ok: true,
+    data: portfolioData.capabilities
+  });
+});
+
+// POST /api/contact - Validate and persist contact messages
 router.post('/contact', async (req, res) => {
   try {
-    const name = String(req.body.name || '').trim();
-    const email = String(req.body.email || '').trim();
-    const message = String(req.body.message || '').trim();
+    const name = sanitizeString(req.body.name, 120);
+    const email = sanitizeString(req.body.email, 180);
+    const subject = sanitizeString(req.body.subject, 160);
+    const message = sanitizeString(req.body.message, 4000);
 
-    if (!name || name.length < 2) {
-      return res.status(400).json({ ok: false, error: 'Please enter your name (at least 2 characters).' });
+    if (name.length < 2) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Please enter your name (at least 2 characters).'
+      });
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ ok: false, error: 'Please enter a valid email address.' });
+    if (!EMAIL_PATTERN.test(email)) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Please enter a valid email address.'
+      });
     }
 
-    if (!message || message.length < 10) {
-      return res.status(400).json({ ok: false, error: 'Please enter a message (at least 10 characters).' });
+    if (message.length < 10) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Please enter a message (at least 10 characters).'
+      });
     }
 
     await fs.mkdir(DATA_DIR, { recursive: true });
@@ -79,8 +151,8 @@ router.post('/contact', async (req, res) => {
     let existing = [];
     try {
       const raw = await fs.readFile(MESSAGES_FILE, 'utf8');
-      existing = JSON.parse(raw);
-      if (!Array.isArray(existing)) existing = [];
+      const parsed = JSON.parse(raw);
+      existing = Array.isArray(parsed) ? parsed : [];
     } catch (readErr) {
       if (readErr.code !== 'ENOENT') throw readErr;
     }
@@ -89,24 +161,24 @@ router.post('/contact', async (req, res) => {
       id: `msg_${Date.now()}`,
       name,
       email,
+      subject: subject || 'General Inquiry',
       message,
       receivedAt: new Date().toISOString()
     };
 
     existing.push(entry);
     await fs.writeFile(MESSAGES_FILE, JSON.stringify(existing, null, 2), 'utf8');
-    console.log('Contact message received:', { id: entry.id, name, email });
 
     return res.status(201).json({
       ok: true,
-      message: 'Thanks for reaching out! Your message has been received.',
+      message: 'Message received. Thanks for reaching out. I will respond soon.',
       id: entry.id
     });
   } catch (err) {
     console.error('Error saving contact message:', err);
     return res.status(500).json({
       ok: false,
-      error: 'Could not save your message right now. Please try again later.'
+      error: 'Could not transmit your message right now. Please try again later.'
     });
   }
 });

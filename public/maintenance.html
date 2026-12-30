@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Aryan Mishal · Be Right Back</title>
+  <meta name="theme-color" content="#05070B" />
+
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B111A'/%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='none' stroke='%2367E8F9' stroke-opacity='0.45'/%3E%3Cpath d='M9.5 22.5L16 8.5l6.5 14M12.3 17.5h7.4' fill='none' stroke='%23F4F7FB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('dossier-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/maintenance.css" />
+</head>
+<body>
+  <div class="aura aura--one" aria-hidden="true"></div>
+  <div class="aura aura--two" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <header class="top-bar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="9" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+        <path d="M9.6 22.4L16 8.8l6.4 13.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M12.3 17.6h7.4" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+      <span>aryanmishal<span class="brand__tld">.com</span></span>
+    </div>
+
+    <button type="button" class="theme-btn" id="themeToggle" aria-label="Switch color theme" title="Switch theme">
+      <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+      </svg>
+      <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </svg>
+    </button>
+  </header>
+
+  <main class="card" role="main">
+    <div class="orb" aria-hidden="true">
+      <svg viewBox="0 0 72 72" fill="none">
+        <circle cx="36" cy="36" r="32" stroke="var(--border-subtle)" stroke-width="1" />
+        <g class="orb-ring-spin">
+          <circle cx="36" cy="36" r="26" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="32 132" stroke-linecap="round" />
+        </g>
+        <circle cx="36" cy="36" r="14" fill="var(--accent-soft)" stroke="var(--accent-border)" stroke-width="1" />
+        <circle class="orb-dot" cx="36" cy="36" r="3.5" fill="var(--accent)" style="transform-origin: 36px 36px;" />
+      </svg>
+    </div>
+
+    <span class="badge">
+      <span class="badge__dot" aria-hidden="true"></span>
+      <span>{{BADGE}}</span>
+    </span>
+
+    <h1>{{TITLE}}</h1>
+    <p>{{MESSAGE}}</p>
+
+    <div class="actions">
+      <a href="mailto:{{EMAIL}}" class="btn btn--accent">Get in Touch</a>
+      <button type="button" class="btn" onclick="location.reload()">Refresh</button>
+    </div>
+  </main>
+
+  <footer class="foot">aryanmishal.com</footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('themeToggle');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        if (meta) meta.setAttribute('content', next === 'light' ? '#F4F6F9' : '#05070B');
+        try { localStorage.setItem('dossier-theme', next); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

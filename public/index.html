@@ -1,158 +1,518 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aryan Mishal — Portfolio</title>
-  <meta name="description" content="Personal website and full-stack portfolio for Aryan Mishal (aryanmishal.com)." />
+  <title>Aryan Mishal · Living Dossier</title>
+  <meta
+    name="description"
+    content="Minimalist, futuristic personal dossier and interactive resume alternative for Aryan Mishal (aryanmishal.com)."
+  />
+  <meta name="theme-color" content="#05070B" />
+  <meta property="og:title" content="Aryan Mishal · Living Dossier" />
+  <meta property="og:description" content="One link showcasing career, education, selected work, achievements, and capabilities." />
+  <meta property="og:type" content="website" />
+
+  <!-- Inline geometric SVG favicon matching header brand mark -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B111A'/%3E%3Crect x='1' y='1' width='30' height='30' rx='8' fill='none' stroke='%2367E8F9' stroke-opacity='0.45'/%3E%3Cpath d='M9.5 22.5L16 8.5l6.5 14M12.3 17.5h7.4' fill='none' stroke='%23F4F7FB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+
+  <!-- Prevent theme flash before stylesheet loads -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('dossier-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Typography: Space Grotesk (display) + Inter (body) + JetBrains Mono (telemetry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Modular Design System -->
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a href="#top" class="brand">
-        <span class="brand-dot"></span>
-        <span>aryanmishal<span class="brand-muted">.com</span></span>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <!-- Ambient interactive architectural canvas -->
+  <canvas id="spatialField" class="spatial-field" aria-hidden="true"></canvas>
+  <div class="ambient-aura ambient-aura--primary" aria-hidden="true"></div>
+  <div class="ambient-aura ambient-aura--secondary" aria-hidden="true"></div>
+  <div class="architectural-grid" aria-hidden="true"></div>
+  <div class="edge-glow edge-glow--top" id="edgeGlowTop" aria-hidden="true"></div>
+  <div class="edge-glow edge-glow--bottom" id="edgeGlowBottom" aria-hidden="true"></div>
+
+  <!-- Minimal top navigation bar -->
+  <header class="hud-header" id="top">
+    <div class="container hud-header__inner">
+      <a href="#hero" class="brand" aria-label="Aryan Mishal, back to top">
+        <span class="brand__mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none">
+            <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="9" fill="currentColor" fill-opacity="0.06" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2" />
+            <path d="M9.6 22.4L16 8.8l6.4 13.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12.3 17.6h7.4" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand__text">
+          aryanmishal<span class="brand__tld">.com</span>
+        </span>
       </a>
-      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
-        <span></span><span></span>
-      </button>
-      <nav class="nav-links" id="navLinks">
-        <a href="#about">About</a>
-        <a href="#projects">Projects</a>
-        <a href="#skills">Stack</a>
-        <a href="#contact" class="nav-cta">Contact</a>
-      </nav>
+
+      <div class="hud-header__actions">
+        <button
+          type="button"
+          class="hud-btn hud-btn--command"
+          id="openCommandBtn"
+          aria-label="Open command palette"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <span class="hud-btn__label">Index</span>
+          <kbd class="kbd" id="commandShortcutLabel">Ctrl K</kbd>
+        </button>
+
+        <button
+          type="button"
+          class="hud-icon-btn"
+          id="shareLinkBtn"
+          title="Copy shareable link"
+          aria-label="Copy shareable link"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.72" />
+            <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.62-1.62" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="hud-icon-btn"
+          id="printDossierBtn"
+          title="Print or export PDF resume"
+          aria-label="Print or export PDF resume"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M6 9V2h12v7" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" rx="1" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="hud-icon-btn"
+          id="themeToggleBtn"
+          title="Switch Obsidian / Alabaster mode"
+          aria-label="Switch color theme"
+        >
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="status-pill" id="availabilityBadge">
-            <span class="pulse-dot"></span>
-            <span>Open to interesting projects &amp; collaborations</span>
+  <div class="spatial-stage" id="spatialStage">
+  <main id="main">
+    <!-- ==================== HERO ==================== -->
+    <section id="hero" class="hero">
+      <div class="container hero__grid">
+        <div class="hero__identity">
+          <div class="eyebrow-group">
+            <span class="pill-badge" id="dossierCodeBadge">
+              <span class="pill-badge__pulse" aria-hidden="true"></span>
+              <span id="dossierCode">Personal Dossier</span>
+            </span>
+            <span class="preview-chip" id="designModeLabel">Design Preview · Content Ready</span>
           </div>
-          <h1 id="heroName">Aryan Mishal</h1>
-          <p class="hero-role" id="heroRole">Software Developer &amp; Builder</p>
-          <p class="hero-tagline" id="heroTagline">
-            Building clean, reliable web applications—from responsive interfaces to scalable backend APIs.
+
+          <h1 class="hero__name" id="heroName">Aryan Mishal</h1>
+          <p class="hero__role" id="heroRole">Role Title · Discipline Placeholder</p>
+          <p class="hero__headline" id="heroHeadline">
+            A living dossier for everything I build, learn, and lead.
           </p>
-          <div class="hero-actions">
-            <a href="#projects" class="btn btn-primary">View Projects</a>
-            <a href="#contact" class="btn btn-secondary">Get in Touch</a>
+          <p class="hero__tagline" id="heroTagline">
+            Minimalist, interactive resume alternative designed as a single shareable link. Structured to showcase career trajectory, academic depth, selected systems, and notable milestones.
+          </p>
+
+          <div class="hero__actions">
+            <a href="#overview" class="btn btn-primary">
+              <span>Explore Dossier</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg>
+            </a>
+            <button type="button" class="btn btn-glass" id="heroCommandBtn">
+              <span>Quick Jump</span>
+              <kbd class="kbd kbd--subtle" data-shortcut-kbd>Ctrl K</kbd>
+            </button>
           </div>
         </div>
-        <div class="hero-card">
-          <div class="card-header">
-            <span class="mono-label">SYSTEM // LIVE API</span>
-            <span class="api-badge" id="apiStatus">Checking...</span>
+
+        <!-- Interactive SVG Orbital Identity Console -->
+        <aside class="hero__console glass-panel spotlight-card" aria-label="Interactive dossier index">
+          <div class="console-header">
+            <span class="mono label-micro">Dossier Index</span>
+            <span class="status-tag" id="apiHealthBadge">
+              <span class="status-tag__dot" aria-hidden="true"></span>
+              <span id="apiHealthText">Initializing</span>
+            </span>
           </div>
-          <div class="stats-list" id="statsList">
-            <div class="stat-item">
-              <span class="stat-label">Focus</span>
-              <span class="stat-value">Full-Stack Web</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Stack</span>
-              <span class="stat-value">Node.js &amp; Modern JS</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Domain</span>
-              <span class="stat-value">aryanmishal.com</span>
-            </div>
+
+          <div class="orbit-stage" id="orbitStage">
+            <!-- Rendered by orbitCard.js -->
           </div>
-          <div class="endpoint-preview">
-            <span class="mono-label">ENDPOINTS READY</span>
-            <code>GET /api/health</code>
-            <code>GET /api/projects</code>
-            <code>POST /api/contact</code>
+
+          <div class="console-metrics" id="consoleMetrics">
+            <!-- Rendered dynamically from dossier counts -->
           </div>
+        </aside>
+      </div>
+
+      <a href="#overview" class="scroll-cue" aria-label="Scroll to overview">
+        <span class="mono label-micro">SCROLL</span>
+        <span class="scroll-cue__line" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <!-- ==================== 01 // OVERVIEW ==================== -->
+    <section id="overview" class="section reveal">
+      <div class="container">
+        <header class="section-head">
+          <span class="section-index">01 · Profile</span>
+          <h2 class="section-title">Everything in one frame</h2>
+          <p class="section-subtitle">
+            Designed as an executive summary with a concise narrative, core pillars, and essential context at a glance.
+          </p>
+        </header>
+
+        <div class="bento-grid">
+          <article class="glass-panel spotlight-card bento-narrative">
+            <div class="card-kicker mono">EXECUTIVE NARRATIVE</div>
+            <div id="aboutNarrative" class="prose"></div>
+          </article>
+
+          <article class="glass-panel spotlight-card bento-snapshot">
+            <div class="card-kicker mono">VITAL PARAMETERS</div>
+            <dl id="snapshotList" class="snapshot-list"></dl>
+          </article>
+
+          <div id="pillarsGrid" class="bento-pillars"></div>
         </div>
       </div>
     </section>
 
-    <section id="about" class="section">
+    <!-- ==================== 02 // CAREER ==================== -->
+    <section id="career" class="section reveal">
       <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">01 // ABOUT</span>
-          <h2>A clean starting point, built to grow</h2>
-        </div>
-        <div class="about-content" id="aboutContent">
-          <p>Loading profile details...</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="projects" class="section section-alt">
-      <div class="container">
-        <div class="section-head row-between">
+        <header class="section-head section-head--row">
           <div>
-            <span class="section-kicker">02 // PROJECTS</span>
-            <h2>Featured Work</h2>
+            <span class="section-index">02 · Career</span>
+            <h2 class="section-title">Experience &amp; Impact</h2>
+            <p class="section-subtitle">
+              Expand any chapter to inspect key metrics, deliverables, and ownership scope.
+            </p>
           </div>
-          <div class="filter-bar" id="filterBar" role="tablist" aria-label="Filter projects by category">
-            <button class="filter-btn active" data-category="All">All</button>
+          <button type="button" class="btn btn-subtle btn-sm" id="toggleAllExpBtn">
+            Expand All
+          </button>
+        </header>
+
+        <div class="timeline" id="experienceTimeline">
+          <div class="timeline__rail" aria-hidden="true">
+            <div class="timeline__rail-fill" id="timelineRailFill"></div>
           </div>
-        </div>
-        <div class="projects-grid" id="projectsGrid">
-          <div class="project-card skeleton">Loading projects from /api/projects...</div>
+          <div id="experienceList" class="timeline__list"></div>
         </div>
       </div>
     </section>
 
-    <section id="skills" class="section">
+    <!-- ==================== 03 // EDUCATION ==================== -->
+    <section id="education" class="section reveal">
       <div class="container">
-        <div class="section-head">
-          <span class="section-kicker">03 // STACK</span>
-          <h2>Tools &amp; Technologies</h2>
-        </div>
-        <div class="skills-grid" id="skillsGrid"></div>
+        <header class="section-head">
+          <span class="section-index">03 · Education</span>
+          <h2 class="section-title">Education &amp; Foundations</h2>
+          <p class="section-subtitle">
+            Degrees, academic distinction, research concentration, and relevant coursework.
+          </p>
+        </header>
+
+        <div id="educationGrid" class="edu-grid"></div>
       </div>
     </section>
 
-    <section id="contact" class="section section-alt">
-      <div class="container contact-grid">
-        <div>
-          <span class="section-kicker">04 // CONTACT</span>
-          <h2>Let's build something</h2>
-          <p class="contact-lead">
-            Have an idea, project, or question? Send a note using the form—it submits straight to the Express backend at <code>POST /api/contact</code>.
-          </p>
-          <div class="social-links" id="socialLinks"></div>
-        </div>
+    <!-- ==================== 04 // PROJECTS ==================== -->
+    <section id="projects" class="section reveal">
+      <div class="container">
+        <header class="section-head section-head--row">
+          <div>
+            <span class="section-index">04 · Selected Work</span>
+            <h2 class="section-title">Systems &amp; Builds</h2>
+            <p class="section-subtitle">
+              Select any card to open the full interactive case study drawer.
+            </p>
+          </div>
+          <div class="segmented-control" id="projectFilters" role="tablist" aria-label="Filter projects"></div>
+        </header>
 
-        <form class="contact-form" id="contactForm" novalidate>
-          <div class="field">
-            <label for="name">Name</label>
-            <input type="text" id="name" name="name" placeholder="Your name" required />
+        <div id="projectsGrid" class="projects-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 // ACHIEVEMENTS ==================== -->
+    <section id="achievements" class="section reveal">
+      <div class="container">
+        <header class="section-head section-head--row">
+          <div>
+            <span class="section-index">05 · Achievements</span>
+            <h2 class="section-title">Achievements &amp; Milestones</h2>
+            <p class="section-subtitle">
+              Honors, certifications, publications, competitions, and leadership highlights.
+            </p>
           </div>
-          <div class="field">
-            <label for="email">Email</label>
-            <input type="email" id="email" name="email" placeholder="you@example.com" required />
+          <div class="segmented-control" id="achievementFilters" role="tablist" aria-label="Filter achievements"></div>
+        </header>
+
+        <div id="achievementsLedger" class="ledger glass-panel"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 06 // CAPABILITIES ==================== -->
+    <section id="capabilities" class="section reveal">
+      <div class="container">
+        <header class="section-head">
+          <span class="section-index">06 · Capabilities</span>
+          <h2 class="section-title">Tools, Craft &amp; Depth</h2>
+          <p class="section-subtitle">
+            Structured across disciplines with clear depth calibration rather than noisy tag clouds.
+          </p>
+        </header>
+
+        <div class="capability-shell">
+          <div class="capability-tabs" id="capabilityTabs" role="tablist" aria-label="Capability domains"></div>
+          <div class="glass-panel spotlight-card capability-panel" id="capabilityPanel" role="tabpanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 07 // BEYOND / HIGHLIGHTS ==================== -->
+    <section id="highlights" class="section reveal">
+      <div class="container">
+        <header class="section-head">
+          <span class="section-index">07 · Beyond Work</span>
+          <h2 class="section-title">Beyond the Resume</h2>
+          <p class="section-subtitle">
+            A flexible showcase slot for writing, open source, speaking, volunteering, or anything else that defines your story.
+          </p>
+        </header>
+
+        <div id="highlightsGrid" class="highlights-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 08 // CONTACT ==================== -->
+    <section id="contact" class="section section--final reveal">
+      <div class="container">
+        <header class="section-head">
+          <span class="section-index">08 · Contact</span>
+          <h2 class="section-title">Start a conversation</h2>
+        </header>
+
+        <div class="contact-grid">
+          <div class="contact-info">
+            <p class="contact-lead">
+              Interested in collaborating, hiring, or exchanging ideas? Send a signal directly through the form or connect via any channel below.
+            </p>
+
+            <div class="email-beacon glass-panel">
+              <div>
+                <span class="mono label-micro">DIRECT CHANNEL</span>
+                <div class="email-beacon__address" id="directEmail">hello@aryanmishal.com</div>
+              </div>
+              <button type="button" class="btn btn-glass btn-sm" id="copyEmailBtn">
+                Copy
+              </button>
+            </div>
+
+            <div class="social-ledger" id="socialLinks"></div>
           </div>
-          <div class="field">
-            <label for="message">Message</label>
-            <textarea id="message" name="message" rows="4" placeholder="Tell me about what you're working on..." required></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary btn-full" id="submitBtn">Send Message</button>
-          <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
-        </form>
+
+          <form class="contact-form glass-panel spotlight-card" id="contactForm" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="contactName">Name</label>
+                <input
+                  type="text"
+                  id="contactName"
+                  name="name"
+                  placeholder="Your name"
+                  autocomplete="name"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="contactEmail">Email</label>
+                <input
+                  type="email"
+                  id="contactEmail"
+                  name="email"
+                  placeholder="you@domain.com"
+                  autocomplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="contactSubject">Subject <span class="label-optional">(Optional)</span></label>
+              <input
+                type="text"
+                id="contactSubject"
+                name="subject"
+                placeholder="Opportunity, collaboration, or note"
+              />
+            </div>
+
+            <div class="field">
+              <label for="contactMessage">Message</label>
+              <textarea
+                id="contactMessage"
+                name="message"
+                rows="4"
+                placeholder="Share a brief outline of what you have in mind..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-footer">
+              <button type="submit" class="btn btn-primary" id="submitBtn">
+                <span>Transmit Message</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="m22 2-7 20-4-9-9-4Z" />
+                  <path d="M22 2 11 13" />
+                </svg>
+              </button>
+              <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>&copy; <span id="year"></span> Aryan Mishal. Hosted on Hostinger.</p>
-      <a href="/api/health" target="_blank" rel="noopener" class="footer-link">API Health</a>
+    <div class="container site-footer__inner">
+      <div class="footer-left">
+        <span class="mono">© <span id="year"></span> <span id="footerName">Aryan Mishal</span></span>
+        <span class="meta-sep" aria-hidden="true">·</span>
+        <span class="mono meta-subtle" id="footerMeta">aryanmishal.com</span>
+      </div>
+      <div class="footer-right">
+        <a href="/api/dossier" target="_blank" rel="noopener" class="footer-link mono">JSON Dossier</a>
+        <a href="/api/health" target="_blank" rel="noopener" class="footer-link mono">System Status</a>
+        <a href="#hero" class="footer-link mono">Top ↑</a>
+      </div>
     </div>
   </footer>
+  </div>
 
-  <script type="module" src="/app.js"></script>
+  <!-- Floating spatial dock navigation -->
+  <nav class="floating-dock" id="floatingDock" aria-label="Section navigation">
+    <div class="dock-track">
+      <span class="dock__indicator" id="dockIndicator" aria-hidden="true"></span>
+      <a href="#overview" class="dock-link" data-section="overview">Profile</a>
+      <a href="#career" class="dock-link" data-section="career">Career</a>
+      <a href="#education" class="dock-link" data-section="education">Education</a>
+      <a href="#projects" class="dock-link" data-section="projects">Work</a>
+      <a href="#achievements" class="dock-link" data-section="achievements">Honors</a>
+      <a href="#capabilities" class="dock-link" data-section="capabilities">Skills</a>
+      <a href="#contact" class="dock-link" data-section="contact">Connect</a>
+    </div>
+  </nav>
+
+  <!-- Project Case-Study Drawer -->
+  <div class="overlay" id="projectDrawerOverlay" hidden>
+    <div class="overlay__backdrop" data-close-drawer></div>
+    <aside
+      class="drawer"
+      id="projectDrawer"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawerTitle"
+      tabindex="-1"
+    >
+      <div class="drawer__header">
+        <span class="mono label-micro" id="drawerCode">Project 01</span>
+        <button type="button" class="hud-icon-btn" id="closeDrawerBtn" aria-label="Close case study">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="drawer__body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- Command Palette (Ctrl+K / ⌘K) -->
+  <div class="overlay overlay--center" id="commandOverlay" hidden>
+    <div class="overlay__backdrop" data-close-command></div>
+    <div
+      class="command-dialog"
+      id="commandDialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Dossier command index"
+    >
+      <div class="command-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <input
+          type="text"
+          id="commandInput"
+          class="command-input"
+          placeholder="Jump to section, open a case study, or run an action..."
+          autocomplete="off"
+          aria-label="Search commands"
+        />
+        <kbd class="kbd">Esc</kbd>
+      </div>
+      <ul class="command-list" id="commandList" role="listbox"></ul>
+      <div class="command-footer mono">
+        <span>↑↓ Navigate</span>
+        <span>↵ Execute</span>
+        <span>Esc Close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback container -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/js/main.js"></script>
 </body>
 </html>

@@ -1,24 +1,57 @@
-# aryanmishal.com — Full-Stack Portfolio Framework
+# aryanmishal.com · Living Dossier
 
-A clean, production-ready **Node.js + Express** backend and responsive frontend starter configured for **free deployment on Vercel** (with automatic GitHub deploys and custom domain support for `aryanmishal.com`).
+A minimalist, futuristic **living resume & personal dossier** powered by a zero-build **Node.js + Express** backend and modular ES-module frontend. Designed to deploy cleanly to **Vercel** and update completely from a single data file.
+
+## Design & Features
+
+- **Obsidian & Alabaster Themes**: Deep spatial obsidian glass (default) with a crisp architectural light mode toggle (`data-theme` persisted in `localStorage`).
+- **Interactive Spatial Canvas**: Lightweight drifting node-lattice background with subtle pointer parallax that adapts to the active theme and respects `prefers-reduced-motion`.
+- **Orbital Identity Console**: Interactive SVG radar map in the hero allowing instant jumps to Career, Education, Work, Honors, and Skills.
+- **Kinetic Career Timeline**: Scroll-responsive timeline rail with expandable role details, metrics, and highlights.
+- **Case-Study Drawer**: Clicking any project opens a keyboard-accessible glass drawer with problem, architecture, outcomes, metrics, and links.
+- **Recognition Ledger & Capability Matrix**: Filterable honors ledger and tabbed competency matrix with depth calibration.
+- **Command Palette (`Ctrl+K` / `⌘K`)**: Instant navigation, case-study search, link/email copy, theme switch, PDF export, and raw JSON inspection.
+- **One-Page PDF Print Mode**: Built-in `@media print` stylesheet turns browser print (`Ctrl+P` or the print button) into a clean resume PDF.
 
 ## Project Structure
 
 ```text
 portfolio-website/
-├── server.js                 # Express entry point (auto-detected by Vercel & runnable locally)
-├── package.json              # Dependencies & start/dev scripts
-├── .gitignore
+├── server.js                      # Express app entry point + security headers
+├── api/index.js                   # Vercel serverless export
+├── vercel.json                    # Vercel API rewrite config
 ├── src/
-│   ├── data/
-│   │   └── portfolioData.js  # Edit your bio, skills, projects, and social links here
-│   └── routes/
-│       └── api.js            # REST API: /api/health, /api/profile, /api/projects, /api/contact
+│   ├── data/portfolioData.js      # SINGLE SOURCE OF TRUTH for all content
+│   └── routes/api.js              # REST API endpoints
 └── public/
-    ├── index.html            # Responsive semantic frontend
-    ├── styles.css            # Modern dark editorial UI
-    └── app.js                # Dynamic API integration & contact form handler
+    ├── index.html                 # Semantic HTML5 shell
+    ├── css/
+    │   ├── tokens.css             # Obsidian & Alabaster design tokens
+    │   ├── base.css               # Reset, ambient layers, motion, print mode
+    │   ├── layout.css             # HUD header, hero, sections, floating dock
+    │   └── components.css         # Cards, orbit, timeline, ledger, drawer, ⌘K
+    └── js/
+        ├── main.js                # App bootstrap & theme/clock wiring
+        ├── api.js                 # Fetch wrapper
+        ├── utils/dom.js           # Safe escaping, URL checks, toast, clipboard
+        ├── effects/
+        │   ├── canvasField.js     # Ambient spatial lattice canvas
+        │   └── motion.js          # Reveals, spotlight cards, rail & dock spy
+        └── components/
+            ├── orbitCard.js       # Hero orbital SVG index
+            ├── sections.js        # Dynamic section renderers
+            ├── drawer.js          # Project case-study drawer
+            ├── commandPalette.js  # Keyboard-first ⌘K hub
+            └── contactForm.js     # Contact form validation & submission
 ```
+
+## Maintenance Mode
+
+Toggle `underMaintenance` in **`resources/config.json`** (`true` or `false`). When set to `true`, the Express server blocks all portfolio pages, JS assets, and API routes (except `/api/health`) with HTTP `503` and serves `public/maintenance.html`. Customize the badge, title, message, and contact email directly in the same JSON file.
+
+## Updating Content
+
+Edit **`src/data/portfolioData.js`**. Every chapter on the website (`profile`, `experience`, `education`, `projects`, `achievements`, `capabilities`, and `highlights`) renders automatically from that single file.
 
 ## Run Locally
 
@@ -27,19 +60,16 @@ npm install
 npm run dev
 ```
 
-Then open `http://localhost:3000`.
+Visit `http://localhost:3000`.
 
 ## API Endpoints
 
-- `GET /api/health` — Server status, platform, and uptime check
-- `GET /api/profile` — Profile bio, skills, and social links
-- `GET /api/projects` — Projects list (supports `?category=Full-Stack`, `Backend`, or `Frontend`)
-- `POST /api/contact` — Validates contact form submissions (uses `data/messages.json` locally and `/tmp` on Vercel; connect Supabase or Neon for persistent database storage)
-
-## Deploy for Free on Vercel (`aryanmishal.com`)
-
-1. Push all files to the `main` branch of `aryanmishal/portfolio-website` on GitHub.
-2. Sign in to [Vercel](https://vercel.com) with GitHub and click **Add New → Project**.
-3. Import **`aryanmishal/portfolio-website`** (Vercel auto-detects Express from `server.js`—no build command needed) and click **Deploy**.
-4. Open your project's **Settings → Domains**, click **Add Existing**, and enter `aryanmishal.com`.
-5. Copy the `A` record (for `@`) and `CNAME` record (for `www`) shown in Vercel into Hostinger's **Domains → aryanmishal.com → DNS / Nameservers** (leaving your `MX` and `TXT` email records untouched).
+- `GET /api/health`: Server status, version, platform, and uptime
+- `GET /api/dossier`: Complete living-resume payload in one request
+- `GET /api/profile`: Identity, pillars, snapshot, and social links
+- `GET /api/experience`: Career timeline
+- `GET /api/education`: Academic history
+- `GET /api/projects`: Projects (supports `?category=`)
+- `GET /api/achievements`: Recognition ledger (supports `?category=`)
+- `GET /api/capabilities`: Categorized skill matrix
+- `POST /api/contact`: Validates and saves contact submissions
