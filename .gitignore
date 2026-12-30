@@ -50,6 +50,9 @@ node_modules/
 # dotenv environment variables file
 .env
 
+# Local runtime config overrides (keeps origin/production config untouched)
+resources/config.local.json
+
 # Temporary files
 *.tmp
-*.temp 
+*.temp

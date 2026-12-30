@@ -47,7 +47,7 @@ portfolio-website/
 
 ## Maintenance Mode
 
-Toggle `underMaintenance` in **`resources/config.json`** (`true` or `false`). When set to `true`, the Express server blocks all portfolio pages, JS assets, and API routes (except `/api/health`) with HTTP `503` and serves `public/maintenance.html`. Customize the badge, title, message, and contact email directly in the same JSON file.
+Toggle `underMaintenance` in **`resources/config.json`** (`true` or `false`) for production. For local testing without touching the tracked config, create a gitignored **`resources/config.local.json`** (e.g. `{ "underMaintenance": false }`). It automatically overrides `config.json`. When maintenance mode is active, the Express server blocks all portfolio pages, JS assets, and API routes (except `/api/health`) with HTTP `503` and serves `public/maintenance.html`.
 
 ## Updating Content
 

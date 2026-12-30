@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CONFIG_PATH = path.join(__dirname, '..', '..', 'resources', 'config.json');
+const LOCAL_CONFIG_PATH = path.join(__dirname, '..', '..', 'resources', 'config.local.json');
 
 const DEFAULT_CONFIG = {
   underMaintenance: false,
@@ -13,25 +14,39 @@ const DEFAULT_CONFIG = {
   }
 };
 
-/**
- * Reads runtime site configuration from resources/config.json.
- * Falls back safely to DEFAULT_CONFIG if the file is missing or malformed.
- */
-function readSiteConfig() {
+function readJsonIfExists(filePath) {
   try {
-    const raw = fs.readFileSync(CONFIG_PATH, 'utf8');
-    const parsed = JSON.parse(raw);
-    return {
-      underMaintenance: Boolean(parsed.underMaintenance),
-      maintenance: {
-        ...DEFAULT_CONFIG.maintenance,
-        ...(parsed.maintenance && typeof parsed.maintenance === 'object' ? parsed.maintenance : {})
-      }
-    };
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    return JSON.parse(raw);
   } catch (err) {
-    console.warn('Could not read resources/config.json, using defaults:', err.message);
-    return DEFAULT_CONFIG;
+    console.warn(`Could not read ${path.basename(filePath)}:`, err.message);
+    return null;
   }
 }
 
-module.exports = { readSiteConfig, CONFIG_PATH };
+/**
+ * Reads runtime site configuration from resources/config.json and merges
+ * optional gitignored overrides from resources/config.local.json.
+ */
+function readSiteConfig() {
+  const base = readJsonIfExists(CONFIG_PATH) || {};
+  const local = readJsonIfExists(LOCAL_CONFIG_PATH) || {};
+
+  return {
+    underMaintenance: Boolean(
+      local.underMaintenance !== undefined
+        ? local.underMaintenance
+        : base.underMaintenance !== undefined
+          ? base.underMaintenance
+          : DEFAULT_CONFIG.underMaintenance
+    ),
+    maintenance: {
+      ...DEFAULT_CONFIG.maintenance,
+      ...(base.maintenance && typeof base.maintenance === 'object' ? base.maintenance : {}),
+      ...(local.maintenance && typeof local.maintenance === 'object' ? local.maintenance : {})
+    }
+  };
+}
+
+module.exports = { readSiteConfig, CONFIG_PATH, LOCAL_CONFIG_PATH };
